@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Lifetime analytics · Ledgerly{% endblock %}
+{% block heading %}Lifetime analytics{% endblock %}
+{% block content %}
+<section class="analytics-intro">
+  <p class="muted">Your complete financial picture across every recorded transaction.</p>
+</section>
+<section class="metrics lifetime-metrics">
+  <article class="metric">
+    <span>Total income in lifetime</span>
+    <strong class="income-text">{{ lifetime.income_total|currency }}</strong>
+    <small>All income entries</small>
+  </article>
+  <article class="metric">
+    <span>Total spent in lifetime</span>
+    <strong class="expense-text">{{ lifetime.expense_total|currency }}</strong>
+    <small>All expense entries</small>
+  </article>
+  <article class="metric">
+    <span>Total net balance</span>
+    <strong class="{{ 'income-text' if lifetime.net_balance >= 0 else 'expense-text' }}">{{ lifetime.net_balance|currency }}</strong>
+    <small>Lifetime savings</small>
+  </article>
+</section>
+<section class="card trajectory-card">
+  <div class="card-head">
+    <div>
+      <h2>Expense trajectory</h2>
+      <p>Track one expense category month by month.</p>
+    </div>
+    <form method="get" class="trajectory-filters">
+      <label for="analytics-year">Year
+        <input id="analytics-year" name="year" type="number" min="2000" max="2100" value="{{ selected_year }}" required>
+      </label>
+      <label for="analytics-category">Category
+        <select id="analytics-category" name="category">
+          {% for category in categories %}
+          <option value="{{ category }}" {{ 'selected' if category == selected_category else '' }}>{{ category }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button" type="submit">Update chart</button>
+    </form>
+  </div>
+  {% if categories %}
+  <div id="trajectory-chart" class="trajectory-chart" aria-label="Monthly expense trajectory chart"></div>
+  {% else %}
+  <p class="empty">No expense categories are available yet.</p>
+  {% endif %}
+</section>
+<script>
+{% if categories %}
+Plotly.newPlot('trajectory-chart', [{
+  x: {{ monthly_labels|tojson }},
+  y: {{ trajectory_values|tojson }},
+  mode: 'lines+markers',
+  name: {{ selected_category|tojson }},
+  line: {color: '#6759e8', width: 3},
+  marker: {color: '#6759e8', size: 8},
+  hovertemplate: '%{x}<br>₹%{y:,.2f}<extra></extra>'
+}], {
+  margin: {t: 18, r: 18, b: 42, l: 62},
+  paper_bgcolor: 'transparent',
+  plot_bgcolor: 'transparent',
+  yaxis: {tickprefix: '₹', gridcolor: '#e8eceb', rangemode: 'tozero'},
+  xaxis: {fixedrange: true}
+}, {responsive: true, displayModeBar: false});
+window.addEventListener('resize', () => {
+  const chart = document.getElementById('trajectory-chart');
+  if (chart && chart.data) Plotly.Plots.resize(chart);
+});
+{% endif %}
+</script>
+{% endblock %}

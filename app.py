@@ -22,7 +22,7 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "local-development-key")
 @app.after_request
 def disable_browser_caching(response):
     """Ensure dashboard data is fetched from the current server process."""
-    if request.path in ("/", "/queries"):
+    if request.path in ("/", "/queries", "/analytics"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -170,6 +170,49 @@ def queries():
     columns = list(results[0].keys()) if results else []
     return render_template("queries.html", query=query, results=results,
                            columns=columns, error=error)
+
+
+@app.route("/analytics")
+def analytics():
+    selected_year = request.args.get("year", str(date.today().year))
+    selected_category = request.args.get("category", "")
+    try:
+        year = int(selected_year)
+        if year < 2000 or year > 2100:
+            raise ValueError
+        categories = db_manager.get_expense_categories()
+        if not categories:
+            selected_category = ""
+            trajectory = [(month, Decimal("0")) for month in range(1, 13)]
+        else:
+            if selected_category not in categories:
+                selected_category = categories[0]
+            trajectory = db_manager.get_expense_category_trajectory(
+                year, selected_category
+            )
+        lifetime = db_manager.get_lifetime_summary()
+    except (ValueError, Error):
+        logger.exception("Could not load lifetime analytics")
+        flash("Could not load lifetime analytics. Please try again.", "error")
+        year = date.today().year
+        categories = []
+        selected_category = ""
+        trajectory = [(month, Decimal("0")) for month in range(1, 13)]
+        lifetime = {
+            "income_total": Decimal("0"),
+            "expense_total": Decimal("0"),
+            "net_balance": Decimal("0"),
+        }
+    return render_template(
+        "analytics.html",
+        lifetime=lifetime,
+        categories=categories,
+        selected_category=selected_category,
+        selected_year=year,
+        monthly_labels=["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        trajectory_values=[float(row[1] or 0) for row in trajectory],
+    )
 
 
 if __name__ == "__main__":

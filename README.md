@@ -7,6 +7,8 @@ adds a separate `income` table for salary and other credits.
 ## What it does
 
 - Dashboard with monthly income, expenditure, net balance, and entry counts.
+- Lifetime analytics with total income, total spending, savings, and category
+  trajectories by month and year.
 - Salary received KPI for the selected month (salary is an income category).
 - Cash-flow chart comparing income and expenses across the selected year.
 - Expense-by-category chart generated from the database.

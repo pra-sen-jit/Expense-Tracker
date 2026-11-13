@@ -132,6 +132,30 @@ textarea {
   gap: 14px;
   margin-bottom: 18px;
 }
+.analytics-intro {
+  margin: -12px 0 20px;
+}
+.lifetime-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trajectory-card {
+  margin-top: 18px;
+}
+.trajectory-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.trajectory-filters label {
+  min-width: 130px;
+}
+.trajectory-filters select {
+  margin-top: 6px;
+}
+.trajectory-chart {
+  height: 390px;
+  min-width: 0;
+}
 .metric,
 .card {
   background: var(--card);
@@ -527,6 +551,30 @@ button,
 
   .metrics {
     gap: 10px;
+  }
+
+  .lifetime-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .trajectory-filters {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .trajectory-filters label {
+    min-width: 0;
+  }
+
+  .trajectory-filters .button {
+    width: 100%;
+  }
+
+  .trajectory-chart {
+    height: 300px;
+    width: 100%;
   }
 
   .metric {

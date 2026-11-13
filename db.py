@@ -448,6 +448,72 @@ class DatabaseManager:
             if conn:
                 self.return_connection(conn)
 
+    def get_lifetime_summary(self) -> Dict[str, Any]:
+        """Return lifetime income, expense, and net savings totals."""
+        query = """
+        SELECT
+            COALESCE((SELECT SUM(amount) FROM income), 0) AS income_total,
+            COALESCE((SELECT SUM(amount) FROM expenses), 0) AS expense_total,
+            COALESCE((SELECT SUM(amount) FROM income), 0)
+                - COALESCE((SELECT SUM(amount) FROM expenses), 0) AS net_balance
+        """
+        rows = self.execute_query(query)
+        income_total = rows[0]["income_total"]
+        expense_total = rows[0]["expense_total"]
+        net_balance = rows[0]["net_balance"]
+        return {
+            "income_total": income_total,
+            "expense_total": expense_total,
+            "net_balance": net_balance,
+        }
+
+    def get_expense_categories(self) -> List[str]:
+        """Return all expense categories, ordered alphabetically."""
+        rows = self.execute_query(
+            """
+            SELECT DISTINCT category
+            FROM expenses
+            WHERE category IS NOT NULL AND category <> ''
+            ORDER BY category
+            """
+        )
+        return [row["category"] for row in rows]
+
+    def get_expense_category_trajectory(
+        self, year: int, category: str
+    ) -> List[Tuple[Any, Any]]:
+        """Return twelve monthly totals for one category in a calendar year."""
+        query = """
+        WITH months AS (
+            SELECT generate_series(1, 12)::INT AS month
+        ),
+        category_totals AS (
+            SELECT EXTRACT(MONTH FROM expense_date)::INT AS month,
+                   SUM(amount) AS total
+            FROM expenses
+            WHERE expense_date >= make_date(%s, 1, 1)
+              AND expense_date < make_date(%s + 1, 1, 1)
+              AND category = %s
+            GROUP BY month
+        )
+        SELECT months.month, COALESCE(category_totals.total, 0) AS total
+        FROM months
+        LEFT JOIN category_totals USING (month)
+        ORDER BY months.month
+        """
+        conn = None
+        try:
+            conn = self.get_connection()
+            with conn.cursor() as cursor:
+                cursor.execute(query, (year, year, category))
+                return cursor.fetchall()
+        except Error:
+            logger.exception("Failed to load category trajectory")
+            raise
+        finally:
+            if conn:
+                self.return_connection(conn)
+
     def get_monthly_totals_by_year(self, year: int) -> List[Dict[str, Any]]:
         """
         Return monthly expense totals for a given year.

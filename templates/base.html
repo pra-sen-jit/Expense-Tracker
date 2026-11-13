@@ -30,6 +30,11 @@
           href="{{ url_for('queries') }}"
           >Query lab</a
         >
+        <a
+          class="{{ 'active' if request.endpoint == 'analytics' else '' }}"
+          href="{{ url_for('analytics') }}"
+          >Lifetime analytics</a
+        >
       </nav>
       <div class="sidebar-note">Every rupee accounted for.</div>
     </aside>
