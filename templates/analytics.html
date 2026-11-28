@@ -22,6 +22,32 @@
     <small>Lifetime savings</small>
   </article>
 </section>
+<section class="card lifetime-category-card">
+  <div class="card-head">
+    <div>
+      <h2>Lifetime spending by category</h2>
+      <p>How all recorded expenses are distributed across categories.</p>
+    </div>
+  </div>
+  {% if lifetime_category_labels %}
+  <div class="lifetime-category-layout">
+    <div id="lifetime-categories" class="lifetime-category-chart" aria-label="Lifetime expenses by category"></div>
+    <div class="lifetime-category-legend" aria-label="Lifetime expense categories">
+      {% set category_total = lifetime_category_values|sum %}
+      {% for label in lifetime_category_labels %}
+      {% set value = lifetime_category_values[loop.index0] %}
+      <div class="category-legend-item">
+        <span class="category-swatch category-swatch-{{ loop.index0 % 6 }}"></span>
+        <span class="category-name" title="{{ label }}">{{ label }}</span>
+        <span class="category-percent">{{ "%.1f"|format(value / category_total * 100 if category_total else 0) }}%</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <p class="empty">No lifetime expenses are available to chart yet.</p>
+  {% endif %}
+</section>
 <section class="card trajectory-card">
   <div class="card-head">
     <div>
@@ -50,6 +76,21 @@
 </section>
 <script>
 {% if categories %}
+{% if lifetime_category_labels %}
+Plotly.newPlot('lifetime-categories', [{
+  labels: {{ lifetime_category_labels|tojson }},
+  values: {{ lifetime_category_values|tojson }},
+  hole: .62,
+  type: 'pie',
+  marker: {colors: ['#6759e8','#35b889','#ffb547','#ff735c','#4a9fd8','#a78bfa']},
+  textinfo: 'none',
+  hovertemplate: '%{label}<br>₹%{value:,.2f}<extra></extra>'
+}], {
+  margin: {t: 8, r: 8, b: 8, l: 8},
+  paper_bgcolor: 'transparent',
+  showlegend: false
+}, {responsive: true, displayModeBar: false});
+{% endif %}
 Plotly.newPlot('trajectory-chart', [{
   x: {{ monthly_labels|tojson }},
   y: {{ trajectory_values|tojson }},
@@ -66,8 +107,10 @@ Plotly.newPlot('trajectory-chart', [{
   xaxis: {fixedrange: true}
 }, {responsive: true, displayModeBar: false});
 window.addEventListener('resize', () => {
-  const chart = document.getElementById('trajectory-chart');
-  if (chart && chart.data) Plotly.Plots.resize(chart);
+  ['lifetime-categories', 'trajectory-chart'].forEach(id => {
+    const chart = document.getElementById(id);
+    if (chart && chart.data) Plotly.Plots.resize(chart);
+  });
 });
 {% endif %}
 </script>

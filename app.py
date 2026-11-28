@@ -191,6 +191,7 @@ def analytics():
                 year, selected_category
             )
         lifetime = db_manager.get_lifetime_summary()
+        lifetime_categories = db_manager.get_lifetime_expenses_by_category()
     except (ValueError, Error):
         logger.exception("Could not load lifetime analytics")
         flash("Could not load lifetime analytics. Please try again.", "error")
@@ -203,9 +204,16 @@ def analytics():
             "expense_total": Decimal("0"),
             "net_balance": Decimal("0"),
         }
+        lifetime_categories = []
     return render_template(
         "analytics.html",
         lifetime=lifetime,
+        lifetime_category_labels=[
+            row["category"] for row in lifetime_categories
+        ],
+        lifetime_category_values=[
+            float(row["total"] or 0) for row in lifetime_categories
+        ],
         categories=categories,
         selected_category=selected_category,
         selected_year=year,

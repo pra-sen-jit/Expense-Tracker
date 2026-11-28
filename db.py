@@ -467,6 +467,17 @@ class DatabaseManager:
             "net_balance": net_balance,
         }
 
+    def get_lifetime_expenses_by_category(self) -> List[Dict[str, Any]]:
+        """Return lifetime expense totals grouped by category."""
+        return self.execute_query(
+            """
+            SELECT category, SUM(amount) AS total
+            FROM expenses
+            GROUP BY category
+            ORDER BY total DESC, category
+            """
+        )
+
     def get_expense_categories(self) -> List[str]:
         """Return all expense categories, ordered alphabetically."""
         rows = self.execute_query(

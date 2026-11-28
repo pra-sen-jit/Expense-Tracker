@@ -138,6 +138,27 @@ textarea {
 .lifetime-metrics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.lifetime-category-card {
+  margin-top: 18px;
+}
+.lifetime-category-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.lifetime-category-chart {
+  width: 100%;
+  height: 300px;
+  min-width: 0;
+}
+.lifetime-category-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-content: center;
+  gap: 10px 18px;
+  min-width: 0;
+}
 .trajectory-card {
   margin-top: 18px;
 }
@@ -555,6 +576,20 @@ button,
 
   .lifetime-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .lifetime-category-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .lifetime-category-chart {
+    height: 280px;
+  }
+
+  .lifetime-category-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
   }
 
   .trajectory-filters {
