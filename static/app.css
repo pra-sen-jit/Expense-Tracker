@@ -380,14 +380,51 @@ label {
 }
 .query-examples {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 12px;
   margin-top: 16px;
 }
-.query-examples code {
+.query-example {
   background: #f3f5f5;
   padding: 12px;
   border-radius: 6px;
+  min-width: 0;
+}
+.query-example-title {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.query-example pre {
+  margin: 0;
+  min-height: 84px;
   overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.query-example code {
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.query-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.query-example-actions .button {
+  min-height: 40px;
+  padding: 9px 13px;
+}
+.secondary-button {
+  color: var(--ink);
+  background: #e2e8e6;
+}
+.secondary-button:hover {
+  background: #d3dcda;
+}
+.query-copy-status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-size: 12px;
 }
 @media (max-width: 900px) {
   .sidebar {
@@ -697,11 +734,8 @@ button,
     margin-top: 2px;
   }
 
-  .query-examples code {
-    font-size: 12px;
-    line-height: 1.45;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  .query-example-actions .button {
+    flex: 1 1 110px;
   }
 }
 

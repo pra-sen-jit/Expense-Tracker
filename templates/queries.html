@@ -10,8 +10,9 @@ block heading %}Query lab{% endblock %} {% block content %}
       </p>
     </div>
   </div>
-  <form method="post">
+  <form method="post" id="query-form">
     <textarea
+      id="query-input"
       name="query"
       rows="6"
       placeholder="SELECT category, SUM(amount) AS total&#10;FROM expenses&#10;GROUP BY category&#10;ORDER BY total DESC;"
@@ -48,13 +49,77 @@ block heading %}Query lab{% endblock %} {% block content %}
   {% endif %}
 </section>
 <section class="card examples">
-  <h2>Useful queries</h2>
-  <div class="query-examples">
-    <code>SELECT * FROM expenses ORDER BY expense_date DESC LIMIT 25;</code
-    ><code
-      >SELECT category, SUM(amount) AS total FROM expenses GROUP BY category
-      ORDER BY total DESC;</code
-    ><code>SELECT * FROM income ORDER BY income_date DESC;</code>
+  <div class="card-head">
+    <div>
+      <h2>Useful queries</h2>
+      <p>Copy a query or run it directly to see results above.</p>
+    </div>
   </div>
+  {% set examples = [
+    ("Recent expenses", "SELECT * FROM expenses ORDER BY expense_date DESC LIMIT 25;"),
+    ("Spending by category", "SELECT category, SUM(amount) AS total FROM expenses GROUP BY category ORDER BY total DESC;"),
+    ("Monthly expenses in a year", "SELECT EXTRACT(MONTH FROM expense_date)::INT AS month, SUM(amount) AS total FROM expenses WHERE expense_date >= DATE '2026-01-01' AND expense_date < DATE '2027-01-01' GROUP BY month ORDER BY month;"),
+    ("Largest expenses", "SELECT expense_date, category, amount, description FROM expenses ORDER BY amount DESC LIMIT 10;"),
+    ("Expenses by payment method", "SELECT payment_method, COUNT(*) AS transactions, SUM(amount) AS total FROM expenses GROUP BY payment_method ORDER BY total DESC;"),
+    ("Recent income", "SELECT income_date, source, category, amount, description FROM income ORDER BY income_date DESC LIMIT 25;"),
+    ("Income by category", "SELECT category, SUM(amount) AS total FROM income GROUP BY category ORDER BY total DESC;"),
+    ("Monthly income in a year", "SELECT EXTRACT(MONTH FROM income_date)::INT AS month, SUM(amount) AS total FROM income WHERE income_date >= DATE '2026-01-01' AND income_date < DATE '2027-01-01' GROUP BY month ORDER BY month;"),
+    ("Salary received by month", "SELECT EXTRACT(YEAR FROM income_date)::INT AS year, EXTRACT(MONTH FROM income_date)::INT AS month, SUM(amount) AS salary FROM income WHERE category = 'Salary' GROUP BY year, month ORDER BY year DESC, month DESC;"),
+    ("Largest income entries", "SELECT income_date, source, category, amount FROM income ORDER BY amount DESC LIMIT 10;")
+  ] %}
+  <div class="query-examples">
+    {% for title, sql in examples %}
+    <article class="query-example">
+      <div class="query-example-title">{{ title }}</div>
+      <pre><code>{{ sql }}</code></pre>
+      <div class="query-example-actions">
+        <button class="button secondary-button copy-query" type="button" data-query="{{ sql }}">Copy</button>
+        <button class="button run-example" type="button" data-query="{{ sql }}">Run query</button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="query-copy-status" id="query-copy-status" role="status" aria-live="polite"></p>
 </section>
+<script>
+  const queryForm = document.getElementById('query-form');
+  const queryInput = document.getElementById('query-input');
+  const copyStatus = document.getElementById('query-copy-status');
+
+  document.querySelectorAll('.run-example').forEach(button => {
+    button.addEventListener('click', () => {
+      queryInput.value = button.dataset.query;
+      queryForm.requestSubmit();
+    });
+  });
+
+  async function copyQuery(query) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(query);
+      return;
+    }
+
+    const temporaryInput = document.createElement('textarea');
+    temporaryInput.value = query;
+    temporaryInput.setAttribute('readonly', '');
+    temporaryInput.style.position = 'fixed';
+    temporaryInput.style.opacity = '0';
+    document.body.appendChild(temporaryInput);
+    temporaryInput.select();
+    const copied = document.execCommand('copy');
+    temporaryInput.remove();
+    if (!copied) throw new Error('Clipboard copy was not permitted.');
+  }
+
+  document.querySelectorAll('.copy-query').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        await copyQuery(button.dataset.query);
+        copyStatus.textContent = 'Query copied to clipboard.';
+      } catch (error) {
+        copyStatus.textContent = 'Could not copy the query. Select and copy it manually.';
+      }
+    });
+  });
+</script>
 {% endblock %}
